@@ -34,6 +34,11 @@ function showId(): string | null {
   return id && /^[\w-]+$/.test(id) ? id : null;
 }
 
+/** built under a subpath or embedded in a host frame: hide links that assume this is the top-level site */
+const EMBEDDED = (import.meta.env.BASE_URL ?? "/") !== "/"
+  || window.parent !== window
+  || new URLSearchParams(window.location.search).has("embed");
+
 function TopBar() {
   const started = useStore((s) => s.started);
   const volume = useStore((s) => s.volume);
@@ -89,12 +94,12 @@ function TopBar() {
             Engine load {Math.round(load * 100)} %{light && " · 32 kHz"}
           </span>
         ) : null}
-        {!inPlugin && (
+        {!inPlugin && !EMBEDDED && (
           <a className="plugin-link" href="/plugin/" title="CHIMERA as a CLAP, VST3 and AU plugin for your DAW">
             Plugin
           </a>
         )}
-        {!inPlugin && (
+        {!inPlugin && !EMBEDDED && (
           <a className="repo-link" href="https://github.com/jamesondh/chimera-vocal-synth" target="_blank" rel="noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
             <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
               <path

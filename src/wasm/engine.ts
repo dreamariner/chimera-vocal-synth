@@ -11,6 +11,9 @@ import type {
   HumanFrame, Lang, Phrase, Plan, Segment, SkippedIpa, SungNote, Syllable, VoiceSource, VowelRef,
 } from "./types.ts";
 
+/** Base path of the app's public assets (Vite's `base`; `/` when built at the root). */
+const ASSET_BASE = import.meta.env.BASE_URL ?? "/";
+
 export type * from "./types.ts";
 
 interface Catalog {
@@ -82,7 +85,7 @@ export class EnglishG2P {
   }
 
   /** Load the gzipped dictionary ("word\tPHONES" lines). */
-  load(url = "/data/cmudict.txt.gz"): Promise<void> {
+  load(url = `${ASSET_BASE}data/cmudict.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     this.loading = fetchGzText(url).then(
@@ -135,7 +138,7 @@ export class MandarinLexicon {
     return this.isLoaded;
   }
 
-  load(url = "/data/mandarin.txt.gz"): Promise<void> {
+  load(url = `${ASSET_BASE}data/mandarin.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     this.loading = fetchGzText(url).then(

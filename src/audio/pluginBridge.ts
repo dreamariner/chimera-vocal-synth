@@ -12,8 +12,11 @@ declare global {
   }
 }
 
-/** Whether this page is the plugin's editor. */
-export const inPlugin = typeof window !== "undefined" && window.ipc !== undefined;
+/** Whether this page is the plugin's editor (not an embedded iframe). */
+export const inPlugin = typeof window !== "undefined"
+  && window.ipc !== undefined
+  && window.parent === window
+  && !new URLSearchParams(window.location.search).has("embed");
 
 /** The host parameter behind each voice setting. Every other setting is saved with the project. */
 export const SOURCE_PARAMS: Record<string, string> = { pressure: "breath", tension: "pressed", brightness: "bright", breathiness: "breathy", roughness: "rough", fry: "fry", glide: "glide", vibratoRate: "vibrato_rate", vibratoDepth: "vibrato" };
