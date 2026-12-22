@@ -46,7 +46,27 @@ Calibration writes the tables the engine embeds, in crates/chimera/src/phonetics
 pub const FS: f64 = 48000.0;
 
 /// The repository root (data files and the generated tables are found from here).
+///
+/// Resolution order:
+/// 1. `CHIMERA_ROOT` (explicit data directory; lets a copied binary find its `public/data`);
+/// 2. the executable's own directory walked upwards to the first ancestor containing
+///    `public/data/cmudict.txt.gz` (covers `target/release/chimera` and an installed layout);
+/// 3. the source checkout this binary was built from (`CARGO_MANIFEST_DIR/../..`).
 pub fn repo_path(rel: &str) -> String {
+    if let Ok(root) = std::env::var("CHIMERA_ROOT") {
+        if !root.is_empty() {
+            return format!("{}/{rel}", root.trim_end_matches('/'));
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent().map(std::path::Path::to_path_buf);
+        while let Some(d) = dir {
+            if d.join("public/data/cmudict.txt.gz").is_file() {
+                return d.join(rel).to_string_lossy().into_owned();
+            }
+            dir = d.parent().map(std::path::Path::to_path_buf);
+        }
+    }
     format!("{}/../../{rel}", env!("CARGO_MANIFEST_DIR"))
 }
 
