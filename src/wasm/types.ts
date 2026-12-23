@@ -173,10 +173,19 @@ export interface Segment {
   palatalized?: boolean;
   /** breathy voice: a voiced stop or affricate's release (IPA ʱ), or a vowel (combining diaeresis below) */
   breathy?: boolean;
+  /** Spanish /l/ releases laterally into a following stop; false for other front ends */
+  lateralRelease?: boolean;
   /** a vowel that is a glide off the vowel before it, reached over this long (s): one movement, not a second held vowel */
   glide?: number;
   /** a long sound: this many times the duration rules' length (Turkish's vowel before ğ) */
   length?: number;
+  /** a lexical pitch contour on a syllable's vowel, as [share of its rhyme, semitones from the base]
+   *  points (Mandarin's tones, set by its front end): drawn instead of the intonation's accents */
+  pitch?: [number, number][];
+  /** inherent and minimum durations (ms) for a sound the shared table doesn't know (Mandarin's vowels) */
+  inherentMs?: [number, number];
+  /** said by English Speak's reader inside another language's phrase: English speech's timing and stop aspiration */
+  english?: boolean;
 }
 
 /** What the engine will not say as written in a piece of IPA text (see `skippedIpa`). */
@@ -203,9 +212,10 @@ export interface Plan {
   end: number;
 }
 
-/** The language Latin-script words are read in: their script can't tell English, Turkish and
- *  Finnish apart, so the player chooses (Rust's `syllables::Lang`). Hangul and Cyrillic go to their own front ends. */
-export type Lang = "en" | "tr" | "fi";
+/** The language Latin-script words are read in: their script can't tell English, Turkish, Spanish
+ *  and Finnish apart, so the player chooses (Rust's `syllables::Lang`). Hangul and Cyrillic go to
+ *  their own front ends. */
+export type Lang = "en" | "tr" | "es" | "fi";
 
 export interface Phrase {
   segments: Segment[];
